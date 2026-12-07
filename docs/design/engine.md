@@ -566,3 +566,5 @@ inside Eat for the next shot. Excluding sleeping enemies from boarding and clear
 release are also [ASSUMED]. See the [source notes](../research/cannon-projectile-20261120.md).
 
 The ANGER element uses the shared 1000 / leader 2000 thresholds and all-gauge burst lock. Its target-side effects follow the enemy and operator records on the PRTS Caleido page. The legacy necrosis gauge remains available for existing content.
+
+The Yan bond maps the fifth client RandomSetter interval to ANGER, with the same RNG draw and eligible hit filters as the other four elements.
