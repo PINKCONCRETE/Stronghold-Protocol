@@ -219,6 +219,37 @@ test('矩兽 alone: escorts walking past it are not 退场ed, and nothing reache
   assert.equal(u.hp, start, '尚同 is a radius-1.6 area, not 全场');
 });
 
+test('寄生者: a leaking 大君之赐 costs one life without increasing the scheduled wave total', () => {
+  const h = fight();
+  put(h, 'enemy_9030_acpara', [9, 8]);
+  const fodder = put(h, 'enemy_1000_gopro_2', [9, 8]);
+  const total = h.b.total;
+  h.b.kill(fodder, null);
+  const gift = living(h, 'enemy_1221_dzomg')[0];
+  assert.ok(gift && gift.counted && !gift.inTotal);
+  assert.equal(gift.lpr, 1);
+  h.b.leak(gift);
+  assert.equal(h.b.leakedCount, 1);
+  assert.equal(h.b.leakedInTotal, 0);
+  assert.equal(h.b.total, total);
+  assert.equal(h.b.errors.length, 0);
+});
+
+test('管乐家: the boosted attack spends its stacks without stunning the blocker in 规程', () => {
+  for (const key of ['enemy_1375_ltnclr', 'enemy_1375_ltnclr_2']) {
+    const h = fight({ units: [{ chessId: 't_wall', row: 9, col: 4 }] });
+    h.step();
+    const wall = h.unit('t_wall'), hp = wall.hp;
+    const musician = h.spawn(key, { pos: [9, 8] });
+    h.run(1.5);
+    assert.ok(musician.findBuff('reg:boost'), key);
+    assert.ok(h.runUntil(() => wall.hp < hp, 20), key);
+    assert.ok(!wall.s.flags.stun, key);
+    assert.equal(musician.findBuff('reg:boost'), null);
+    assert.equal(h.b.errors.length, 0);
+  }
+});
+
 test('寄生者 summons one 大君之赐 per nearby knock-down and does not chain off the gift', () => {
   const GIFT = 'enemy_1221_dzomg';
   const PARA = 'enemy_9030_acpara';

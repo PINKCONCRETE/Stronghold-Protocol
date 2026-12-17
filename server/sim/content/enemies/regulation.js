@@ -88,12 +88,11 @@ function kitChghmr(ab) {
   }];
 }
 
-/** 管乐家: +atk per second while unblocked; the next attack spends the stacks and stuns.
- *  switchMode (沉郁 / 热情) has no field-wide variation signal — left unused. */
+/** 管乐家: +atk per second while unblocked; the next attack spends the stacks.
+ *  The stun requires 沉郁变奏 (PRTS 残党乐团管乐家), absent in 规程. */
 function kitLtnclr(ab) {
   const flat = tv(ab, 'atkboostCore.atk', 30);
   const cap = tv(ab, 'atkboostCore.max_stack_count', 30);
-  const stun = tv(ab, 'atkboostCore.attack@stun_duration', 10);
   return [{
     tick(b, e, a, dt) {
       if (e.blockedBy) return;
@@ -105,7 +104,6 @@ function kitLtnclr(ab) {
     },
     dealt(c, b, e, a) {
       if (!(a.stacks > 0)) return;
-      if (stun > 0 && c.target && c.target.alive) b.applyStatus(c.target, 'stun', { duration: stun, source: e });
       a.stacks = 0;
       b.removeBuff(e, 'reg:boost');
     },
@@ -727,7 +725,8 @@ function kitAcpara(ab) {
       if (c.reason !== 'killed' || !v || v === e || v.side !== 'enemy' || !key) return;
       if (v.defId === key) return;
       if (hypot(v.x - e.x, v.y - e.y) > radius + 1e-9) return;
-      spawnChildren(b, e, key, 1, { countInTotal: false, pos: [v.y, v.x], route: remainingRoute(e) });
+      // As in #1086, use the walking child's own leak value. It stays outside the scheduled wave total.
+      spawnChildren(b, e, key, 1, { pos: [v.y, v.x], route: remainingRoute(e) });
     },
   }];
 }
